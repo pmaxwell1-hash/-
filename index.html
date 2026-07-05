@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>도지 채널 구독하기</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    height:100vh;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(-45deg,#ff0000,#ff5f5f,#ff9900,#ff0000);
+    background-size:400% 400%;
+    animation:bg 10s ease infinite;
+}
+
+@keyframes bg{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+.card{
+    width:400px;
+    max-width:90%;
+    padding:40px;
+    border-radius:25px;
+    text-align:center;
+    background:rgba(255,255,255,.12);
+    backdrop-filter:blur(18px);
+    color:white;
+    box-shadow:0 20px 50px rgba(0,0,0,.25);
+}
+
+.logo{
+    width:100px;
+    height:100px;
+    border-radius:50%;
+    background:white;
+    color:red;
+    margin:auto;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:50px;
+}
+
+h1{
+    margin-top:20px;
+    font-size:35px;
+}
+
+.desc{
+    margin-top:15px;
+    line-height:1.6;
+}
+
+.subs{
+    margin:30px 0;
+}
+
+.subs h2{
+    font-size:18px;
+    opacity:.8;
+}
+
+#subscriberCount{
+    font-size:45px;
+    font-weight:bold;
+    margin-top:10px;
+    color:#ffe600;
+}
+
+.update{
+    margin-top:8px;
+    font-size:13px;
+    opacity:.8;
+}
+
+.btn{
+    display:inline-block;
+    margin-top:25px;
+    text-decoration:none;
+    color:white;
+    background:#ff0000;
+    padding:18px 35px;
+    border-radius:999px;
+    font-size:22px;
+    font-weight:bold;
+    transition:.25s;
+    animation:pulse 1.5s infinite;
+}
+
+.btn:hover{
+    transform:scale(1.07);
+}
+
+@keyframes pulse{
+0%{box-shadow:0 0 0 rgba(255,0,0,.5);}
+50%{box-shadow:0 0 30px rgba(255,0,0,1);}
+100%{box-shadow:0 0 0 rgba(255,0,0,.5);}
+}
+
+.footer{
+    margin-top:25px;
+    font-size:13px;
+    opacity:.75;
+}
+</style>
+
+</head>
+<body>
+
+<div class="card">
+
+<div class="logo">▶</div>
+
+<h1>도지 채널</h1>
+
+<p class="desc">
+한번만 제발 구독 해주세요<br>
+500명 돼면 제가 라이브 켜서 나중에 피파 모바일 계정을 뿌리겠습니다
+</p>
+
+<div class="subs">
+<h2>실시간 구독자</h2>
+<div id="subscriberCount">불러오는 중...</div>
+<div class="update" id="lastUpdate"></div>
+</div>
+
+<a class="btn"
+href="https://www.youtube.com/@도지.1?sub_confirmation=1"
+target="_blank">
+🔔 지금 구독하기
+</a>
+
+<div class="footer">
+YouTube Data API v3
+</div>
+
+</div>
+
+<script>
+// ===============================
+// 설정
+// ===============================
+
+// Google Cloud API 키
+const API_KEY = "AIzaSyDjCMxgYH8W69fvKxkc3o-JKBKcAJJ0alw";
+
+// 채널 ID (UC로 시작하는 ID)
+const CHANNEL_ID = "UCpObSpxJXR9PYWBtPUCrMuw";
+
+// ===============================
+
+async function loadSubscribers(){
+
+    try{
+
+        const url =
+        `https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${CHANNEL_ID}&key=${API_KEY}`;
+
+        const res = await fetch(url);
+
+        const json = await res.json();
+
+        if(!json.items){
+            document.getElementById("subscriberCount").innerHTML="API 오류";
+            console.log(json);
+            return;
+        }
+
+        const subs = Number(json.items[0].statistics.subscriberCount);
+
+        animateNumber(subs);
+
+        document.getElementById("lastUpdate").innerHTML =
+        "업데이트 : " + new Date().toLocaleTimeString();
+
+    }catch(e){
+
+        document.getElementById("subscriberCount").innerHTML="불러오기 실패";
+
+        console.error(e);
+
+    }
+
+}
+
+function animateNumber(target){
+
+    let current=0;
+
+    const step=Math.max(1,Math.floor(target/120));
+
+    const timer=setInterval(()=>{
+
+        current+=step;
+
+        if(current>=target){
+
+            current=target;
+
+            clearInterval(timer);
+
+        }
+
+        document.getElementById("subscriberCount").innerHTML=current.toLocaleString();
+
+    },15);
+
+}
+
+// 처음 실행
+loadSubscribers();
+
+// 30초마다 새로고침
+setInterval(loadSubscribers,30000);
+
+</script>
+
+</body>
+</html>
